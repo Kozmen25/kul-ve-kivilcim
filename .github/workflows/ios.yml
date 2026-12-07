@@ -1,0 +1,39 @@
+name: ios-testflight
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx cap add ios && npx cap sync ios
+      - name: Icon
+        run: |
+          cp assets/AppIcon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+      - name: Signing
+        env:
+          CERT_P12: ${{ secrets.IOS_CERT_P12 }}
+          CERT_PASS: ${{ secrets.IOS_CERT_PASS }}
+          PROFILE: ${{ secrets.IOS_PROFILE }}
+        run: |
+          echo "$CERT_P12" | base64 --decode > cert.p12
+          security create-keychain -p ci ci.keychain
+          security default-keychain -s ci.keychain
+          security unlock-keychain -p ci ci.keychain
+          security import cert.p12 -k ci.keychain -P "$CERT_PASS" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci ci.keychain
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$PROFILE" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/kvk.mobileprovision
+      - name: Build
+        run: |
+          UUID=$(grep -a -A1 UUID ~/Library/MobileDevice/Provisioning\ Profiles/kvk.mobileprovision | grep -o '[0-9A-F-]\{36\}' | head -1)
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $PWD/build/App.xcarchive archive CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=QZPNL7CYM7 PROVISIONING_PROFILE=$UUID CODE_SIGN_IDENTITY="Apple Distribution" PRODUCT_BUNDLE_IDENTIFIER=com.kozstudyo.kulvekivilcim CURRENT_PROJECT_VERSION=${{ github.run_number }}
+          cat > export.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>QZPNL7CYM7</string><key>signingStyle</key><string>manual</string><key>provisioningProfiles</key><dict><key>com.kozstudyo.kulvekivilcim</key><string>$UUID</string></dict></dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/out -exportOptionsPlist export.plist
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: ios/App/build/out/*.ipa }
