@@ -32,8 +32,8 @@ jobs:
           cd ios/App
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $PWD/build/App.xcarchive archive CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=QZPNL7CYM7 PROVISIONING_PROFILE_SPECIFIER="$UUID" CODE_SIGN_IDENTITY="Apple Distribution" PRODUCT_BUNDLE_IDENTIFIER=com.kozstudyo.kulvekivilcim CURRENT_PROJECT_VERSION=${{ github.run_number }}
           cat > export.plist <<PL
-          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>QZPNL7CYM7</string><key>signingStyle</key><string>manual</string><key>provisioningProfiles</key><dict><key>com.kozstudyo.kulvekivilcim</key><string>$UUID</string></dict></dict></plist>
-          PL
+<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>QZPNL7CYM7</string><key>signingStyle</key><string>manual</string><key>provisioningProfiles</key><dict><key>com.kozstudyo.kulvekivilcim</key><string>$UUID</string></dict></dict></plist>
+PL
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/out -exportOptionsPlist export.plist
       - uses: actions/upload-artifact@v4
         with: { name: ipa, path: ios/App/build/out/*.ipa }
