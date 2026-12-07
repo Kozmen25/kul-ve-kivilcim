@@ -35,3 +35,10 @@ jobs:
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/out -exportOptionsPlist export.plist
       - uses: actions/upload-artifact@v4
         with: { name: ipa, path: ios/App/build/out/*.ipa }
+      - name: Upload to App Store Connect
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$ASC_KEY" > ~/.appstoreconnect/private_keys/AuthKey_5WTX2UXSDK.p8
+          xcrun altool --upload-app -f ios/App/build/out/*.ipa -t ios --apiKey 5WTX2UXSDK --apiIssuer 9d221dfb-0698-476a-8a98-7c618247a45b
