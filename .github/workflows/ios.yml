@@ -30,7 +30,8 @@ jobs:
         run: |
           UUID="kvk AppStore"
           cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -archivePath $PWD/build/App.xcarchive archive CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=QZPNL7CYM7 PROVISIONING_PROFILE_SPECIFIER="$UUID" CODE_SIGN_IDENTITY="Apple Distribution" PRODUCT_BUNDLE_IDENTIFIER=com.kozstudyo.kulvekivilcim CURRENT_PROJECT_VERSION=${{ github.run_number }}
+          ruby -e "require 'xcodeproj'; pr=Xcodeproj::Project.open('App.xcodeproj'); t=pr.targets.find{|x|x.name=='App'}; t.build_configurations.each{|c| c.build_settings['CODE_SIGN_STYLE']='Manual'; c.build_settings['DEVELOPMENT_TEAM']='QZPNL7CYM7'; c.build_settings['PROVISIONING_PROFILE_SPECIFIER']='kvk AppStore'; c.build_settings['CODE_SIGN_IDENTITY']='Apple Distribution'; c.build_settings['PRODUCT_BUNDLE_IDENTIFIER']='com.kozstudyo.kulvekivilcim'}; pr.save"
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -archivePath $PWD/build/App.xcarchive archive CURRENT_PROJECT_VERSION=${{ github.run_number }}
           printf '%s' '<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>QZPNL7CYM7</string><key>signingStyle</key><string>manual</string><key>provisioningProfiles</key><dict><key>com.kozstudyo.kulvekivilcim</key><string>kvk AppStore</string></dict></dict></plist>' > export.plist
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/out -exportOptionsPlist export.plist
       - uses: actions/upload-artifact@v4
