@@ -1,0 +1,28 @@
+name: asc-durum
+on:
+  push:
+    branches: [asc-durum-kontrol]
+jobs:
+  durum:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q pyjwt cryptography requests
+      - env:
+          ASC_KEY: ${{ secrets.ASC_KEY_P8 }}
+        shell: python
+        run: |
+          import os, time, jwt, requests
+          now = int(time.time())
+          tok = jwt.encode({"iss": "9d221dfb-0698-476a-8a98-7c618247a45b", "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"},
+                           os.environ["ASC_KEY"], algorithm="ES256", headers={"kid": "5WTX2UXSDK"})
+          H = {"Authorization": "Bearer " + tok}
+          B = "https://api.appstoreconnect.apple.com/v1"
+          app = requests.get(B + "/apps", params={"filter[bundleId]": "com.kozstudyo.kulvekivilcim"}, headers=H).json()["data"][0]["id"]
+          r = requests.get(B + "/builds", params={"filter[app]": app, "sort": "-uploadedDate", "limit": 4,
+               "fields[builds]": "version,processingState,usesNonExemptEncryption,uploadedDate,expired,buildBetaDetail",
+               "include": "buildBetaDetail", "fields[buildBetaDetails]": "internalBuildState,externalBuildState"}, headers=H).json()
+          det = {i["id"]: i["attributes"] for i in r.get("included", [])}
+          for b in r["data"]:
+              a = b["attributes"]
+              bd = b["relationships"]["buildBetaDetail"]["data"]["id"]
+              print("BUILD", a["version"], a["processingState"], "encryption=", a.get("usesNonExemptEncryption"), a["uploadedDate"], "expired=", a["expired"], det.get(bd))
