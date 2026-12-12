@@ -17,6 +17,20 @@ jobs:
         with: { node-version: 20 }
       - run: npm install
       - run: npx cap add ios && npx cap sync ios
+      - name: Audio session
+        run: |
+          python3 - <<'PY'
+          p = 'ios/App/App/AppDelegate.swift'
+          s = open(p).read()
+          assert 'import Capacitor' in s and '// Override point for customization after application launch.' in s, 'AppDelegate kalıbı bulunamadı'
+          s = s.replace('import Capacitor', 'import Capacitor\nimport AVFoundation', 1)
+          s = s.replace('// Override point for customization after application launch.',
+              '// Oyun sesi sessiz modda da duyulsun, başka uygulamanın müziğini durdurmasın\n'
+              '        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n'
+              '        try? AVAudioSession.sharedInstance().setActive(true)', 1)
+          open(p, 'w').write(s)
+          PY
+          grep -n "AVAudioSession\|AVFoundation" ios/App/App/AppDelegate.swift
       - name: Icon
         run: |
           cp assets/AppIcon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png

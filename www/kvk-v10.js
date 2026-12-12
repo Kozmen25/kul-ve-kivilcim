@@ -304,6 +304,7 @@
       '<label class="kvk10-switch-row"><span>🎵 Müzik</span><button type="button" role="switch" class="kvk10-switch" id="kvk10-sw-music"></button></label>' +
       '<label class="kvk10-switch-row"><span>🔊 Ses efektleri</span><button type="button" role="switch" class="kvk10-switch" id="kvk10-sw-sfx"></button></label>' +
       '<div class="kvk10-set-note">Telefon sessiz moddayken de oyun sesi duyulur. Sesi telefonun yan tuşlarından ayarlayabilirsin.</div>' +
+      '<div class="kvk10-switch-row"><button type="button" class="kvk10-test-btn" id="kvk10-snd-test">🔔 Sesi dene</button><span class="kvk10-set-note" id="kvk10-snd-diag"></span></div>' +
       '<div class="kvk10-set-h" style="margin-top:14px;">Dil</div><div id="kvk10-lang-slot"></div>');
     // Başlık bloğundan hemen sonra ekle
     var header = card.firstElementChild;
@@ -324,7 +325,18 @@
     $id('kvk10-sw-music').addEventListener('click', function (e) { e.preventDefault(); if (window.KvkSound) KvkSound.setMusic(!KvkSound.settings.music); tick(); render(); });
     $id('kvk10-sw-sfx').addEventListener('click', function (e) { e.preventDefault(); if (window.KvkSound) KvkSound.setSfx(!KvkSound.settings.sfx); tick(); render(); });
     document.addEventListener('kvk-audio-change', render);
-    render();
+    function diag() {
+      var d = window.KvkSound && KvkSound.diag ? KvkSound.diag() : null, out = $id('kvk10-snd-diag');
+      if (!out) return;
+      if (!d) { out.textContent = 'Ses motoru yüklenmedi'; return; }
+      out.textContent = (d.ctx === 'running' ? 'Ses motoru açık' : 'Ses motoru kapalı (' + d.ctx + ')') + (d.silent === 'çalıyor' ? ' • sessiz mod koruması açık' : '');
+    }
+    $id('kvk10-snd-test').addEventListener('click', function (e) {
+      e.preventDefault();
+      if (window.KvkSound) { try { KvkSound.play('LIGHT_FIRE'); } catch (er) {} }
+      setTimeout(diag, 300);
+    });
+    render(); setTimeout(diag, 300);
   }
 
   // Görünür arayüz öğelerinde dokunma sesi

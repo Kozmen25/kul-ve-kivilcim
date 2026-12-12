@@ -67,6 +67,21 @@
   function setSession() {
     try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
   }
+  function playSilent() {
+    try {
+      if (!silentEl) {
+        silentEl = document.createElement('audio');
+        silentEl.setAttribute('x-webkit-airplay', 'deny');
+        silentEl.setAttribute('playsinline', '');
+        silentEl.setAttribute('webkit-playsinline', '');
+        silentEl.preload = 'auto'; silentEl.loop = true;
+        silentEl.src = 'kvk-silence.wav';
+        silentEl.style.display = 'none';
+        (document.body || document.documentElement).appendChild(silentEl);
+      }
+      if (silentEl.paused) { var p = silentEl.play(); if (p && p.catch) p.catch(function () {}); }
+    } catch (e) {}
+  }
   function unlock() {
     var ctx = build();
     setSession();
@@ -80,26 +95,24 @@
       var b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
       src.buffer = b; src.connect(KvkSound.master); src.start(0);
     } catch (e) {}
-    // Sessiz <audio> hilesi: iOS sessiz moddayken de Web Audio'nun duyulmasını sağlar.
-    if (!silentEl && !(navigator.audioSession)) {
-      try {
-        silentEl = document.createElement('audio');
-        silentEl.setAttribute('x-webkit-airplay', 'deny');
-        silentEl.setAttribute('playsinline', '');
-        silentEl.preload = 'auto'; silentEl.loop = true; silentEl.volume = 0.01;
-        silentEl.src = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
-        var p = silentEl.play(); if (p && p.catch) p.catch(function () {});
-      } catch (e) {}
-    } else if (silentEl && silentEl.paused) { try { silentEl.play(); } catch (e) {} }
+    // Sessiz <audio> hilesi: iPhone'un uygulama içi web görünümünde Web Audio yalnızca "ortam sesi"
+    // sayılır ve sessiz tuşu açıkken kısılır. Döngüde çalan bir <audio> öğesi oturumu "oynatma"ya
+    // çevirir; böylece müzik ve efektler sessiz modda da duyulur. audioSession olsa da her zaman yapılır.
+    playSilent();
     if (ctx.state === 'running' && !KvkSound.unlocked) { KvkSound.unlocked = true; Music.kick(); }
   }
+  KvkSound.diag = function () {
+    var c = KvkSound.ctx;
+    return { ctx: c ? c.state : 'yok', silent: silentEl ? (silentEl.paused ? 'durdu' : 'çalıyor') : 'yok',
+      session: navigator.audioSession ? navigator.audioSession.type : '-', music: settings.music, sfx: settings.sfx };
+  };
   ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'click', 'keydown'].forEach(function (ev) {
     window.addEventListener(ev, function () { if (!KvkSound.ctx || KvkSound.ctx.state !== 'running') unlock(); else if (!KvkSound.unlocked) { KvkSound.unlocked = true; Music.kick(); } }, { capture: true, passive: true });
   });
   document.addEventListener('visibilitychange', function () {
     if (!KvkSound.ctx) return;
-    if (document.hidden) { try { KvkSound.ctx.suspend(); } catch (e) {} }
-    else { try { KvkSound.ctx.resume(); } catch (e) {} }
+    if (document.hidden) { try { KvkSound.ctx.suspend(); } catch (e) {} try { if (silentEl) silentEl.pause(); } catch (e) {} }
+    else { try { KvkSound.ctx.resume(); } catch (e) {} if (KvkSound.unlocked) playSilent(); }
   });
 
   // ---------- Yardımcı sentez parçaları ----------

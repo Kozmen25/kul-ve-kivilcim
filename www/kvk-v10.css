@@ -263,3 +263,6 @@ body #kvk-splash { padding: calc(28px + var(--k10-safe-t)) 24px calc(28px + var(
 /* Pencereler her zaman bölüm afişinin ve çubukların üstünde */
 body.kvk10 #kvk-forge-modal, body.kvk10 #kvk-codex-modal, body.kvk10 #kvk-settings-modal { z-index: 12000 !important; }
 body.kvk10 #kvk-chap-banner { z-index: 8800 !important; pointer-events: none; }
+
+.kvk10-test-btn{background:rgba(255,170,80,.14);border:1px solid rgba(255,170,80,.45);color:#ffd9a8;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;flex:none;margin-right:10px}
+#kvk10-snd-diag{margin:0;text-align:right}
