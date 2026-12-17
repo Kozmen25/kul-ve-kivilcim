@@ -36,7 +36,7 @@
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
     master.connect(comp); comp.connect(realDest);
     var sfxBus = ctx.createGain(); sfxBus.gain.value = settings.sfx ? 1 : 0; sfxBus.connect(master);
-    var musicBus = ctx.createGain(); musicBus.gain.value = settings.music ? 0.55 : 0; musicBus.connect(master);
+    var musicBus = ctx.createGain(); musicBus.gain.value = settings.music ? 0.8 : 0; musicBus.connect(master);
     // Basit "oda yankısı": geri beslemeli iki gecikme hattı
     var verbIn = ctx.createGain(); verbIn.gain.value = 1;
     var dl1 = ctx.createDelay(1.0), dl2 = ctx.createDelay(1.0), fb1 = ctx.createGain(), fb2 = ctx.createGain(), lp = ctx.createBiquadFilter(), wet = ctx.createGain();
@@ -371,7 +371,7 @@
   KvkSound.save = function () { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
   KvkSound.setMusic = function (on) {
     settings.music = !!on; KvkSound.save();
-    if (KvkSound.musicBus) KvkSound.musicBus.gain.setTargetAtTime(on ? 0.55 : 0, KvkSound.ctx.currentTime, 0.3);
+    if (KvkSound.musicBus) KvkSound.musicBus.gain.setTargetAtTime(on ? 0.8 : 0, KvkSound.ctx.currentTime, 0.3);
     if (on) { if (ready()) Music.start(); } else Music.stop();
     document.dispatchEvent(new CustomEvent('kvk-audio-change'));
   };
@@ -397,7 +397,7 @@
     AE.playBackgroundMusic = function (src) { var m = MUSIC_MAP[keyFor(src)]; if (m) Music.setMood(m); };
     AE.playEventMusic = function (src) { Music.tension = 1; KvkSound.play(keyFor(src)); };
     AE.stopEventMusic = function () { Music.tension = 0; };
-    AE.setBackgroundMusicVolume = function (v, s) { if (KvkSound.musicBus && settings.music) KvkSound.musicBus.gain.setTargetAtTime(0.55 * Math.max(0, Math.min(1, v == null ? 1 : v)), KvkSound.ctx.currentTime, s || 0.3); };
+    AE.setBackgroundMusicVolume = function (v, s) { if (KvkSound.musicBus && settings.music) KvkSound.musicBus.gain.setTargetAtTime(0.8 * Math.max(0, Math.min(1, v == null ? 1 : v)), KvkSound.ctx.currentTime, s || 0.3); };
     AE.setMasterVolume = function () {}; // ses ayarları artık Ayarlar ekranındaki Müzik / Efekt anahtarlarında
     AE.isAudioContextRunning = function () { return ready(); };
     AE.tryResumingAudioContext = function () { unlock(); };

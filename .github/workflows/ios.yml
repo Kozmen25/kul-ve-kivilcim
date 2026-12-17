@@ -28,6 +28,10 @@ jobs:
               '// Oyun sesi sessiz modda da duyulsun, başka uygulamanın müziğini durdurmasın\n'
               '        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n'
               '        try? AVAudioSession.sharedInstance().setActive(true)', 1)
+          # Uygulama arka plandan dönünce (telefon araması, kilit ekranı) ses oturumunu yeniden aç
+          a = 'func applicationDidBecomeActive(_ application: UIApplication) {'
+          if a in s:
+              s = s.replace(a, a + '\n        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n        try? AVAudioSession.sharedInstance().setActive(true)', 1)
           open(p, 'w').write(s)
           PY
           grep -n "AVAudioSession\|AVFoundation" ios/App/App/AppDelegate.swift
