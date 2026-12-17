@@ -494,6 +494,8 @@
  "bolas": "bolas",
  "bayonet": "süngü"
 };
+  // İlk ekranda göze batan çeviriler (eski sözlükte vardı ama yanlıştı)
+  var DUZELT = { 'dead': 'sönmüş', 'smoldering': 'için için yanıyor', 'freezing': 'buz gibi' };
   window.KVK_TR_EK = EK;
   if (typeof window._ !== 'function' || typeof _.setTranslation !== 'function') return;
   var orig = _.setTranslation;
@@ -501,6 +503,7 @@
     try {
       if (dict && typeof dict === 'object' && Object.keys(dict).length > 50) {
         for (var k in EK) if (!Object.prototype.hasOwnProperty.call(dict, k)) dict[k] = EK[k];
+        for (var f in DUZELT) if (Object.prototype.hasOwnProperty.call(dict, f)) dict[f] = DUZELT[f];
       }
     } catch (e) {}
     return orig.apply(this, arguments);
