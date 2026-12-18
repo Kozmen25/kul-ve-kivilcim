@@ -17,6 +17,11 @@ jobs:
         with: { node-version: 20 }
       - run: npm install
       - run: npx cap add ios && npx cap sync ios
+      - name: Export compliance
+        run: |
+          # Ömer'in beyanı (2026-12-18): uygulama standart dışı şifreleme kullanmıyor
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" ios/App/App/Info.plist
       - name: Audio session
         run: |
           python3 - <<'PY'
